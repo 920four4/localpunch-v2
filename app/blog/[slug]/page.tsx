@@ -4,6 +4,7 @@ import type { Metadata } from 'next'
 import { MarketingFooter, MarketingHeader } from '@/components/marketing/shell'
 import { createClient } from '@/lib/supabase/server'
 import {
+  coverImageAlt,
   formatDate,
   renderMarkdown,
   type BlogPost,
@@ -107,7 +108,7 @@ export default async function BlogPostPage({ params }: Props) {
 
       <MarketingHeader />
 
-      <article className="max-w-2xl mx-auto px-5 py-10 lg:py-16">
+      <article className="blog-post max-w-2xl mx-auto px-5 py-10 lg:py-16">
         <Link
           href="/blog"
           className="inline-flex items-center text-sm text-[#6B7280] hover:text-[#1a1a1a] mb-8"
@@ -157,7 +158,7 @@ export default async function BlogPostPage({ params }: Props) {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={post.cover_image_url}
-              alt=""
+              alt={coverImageAlt(post.cover_image_alt, post.title)}
               className="w-full h-full object-cover"
             />
           </div>
