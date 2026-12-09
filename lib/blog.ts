@@ -1,4 +1,4 @@
-import { marked } from 'marked'
+import { marked, Renderer } from 'marked'
 import readingTime from 'reading-time'
 
 export type BlogStatus = 'draft' | 'published' | 'archived'
@@ -10,6 +10,7 @@ export type BlogPost = {
   excerpt: string | null
   content: string
   cover_image_url: string | null
+  cover_image_alt: string | null
   tags: string[]
   author_name: string
   status: BlogStatus
@@ -29,6 +30,7 @@ export type BlogPostSummary = Pick<
   | 'title'
   | 'excerpt'
   | 'cover_image_url'
+  | 'cover_image_alt'
   | 'tags'
   | 'author_name'
   | 'published_at'
@@ -56,8 +58,16 @@ export function estimateReadingMinutes(markdown: string): number {
 // authorship (RLS enforced at DB).
 marked.setOptions({ gfm: true, breaks: false })
 
+// Every blog table is wrapped in a scroll container so a wide table scrolls
+// inside its own box instead of making the page scroll sideways on phones.
+const blogRenderer = new Renderer()
+const renderTable = blogRenderer.table
+blogRenderer.table = function (token) {
+  return '<div class="blog-table-scroll">' + renderTable.call(this, token) + '</div>\n'
+}
+
 export async function renderMarkdown(md: string): Promise<string> {
-  return marked.parse(md) as string
+  return marked.parse(md, { renderer: blogRenderer }) as string
 }
 
 export function postUrl(slug: string, base?: string): string {
@@ -72,4 +82,13 @@ export function formatDate(iso: string | null): string {
     month: 'long',
     day: 'numeric',
   })
+}
+
+// Alt text for a blog cover image: the stored cover_image_alt, or the post title.
+export function coverImageAlt(
+  alt: string | null | undefined,
+  fallback: string,
+): string {
+  const trimmed = alt?.trim()
+  return trimmed ? trimmed : fallback
 }
