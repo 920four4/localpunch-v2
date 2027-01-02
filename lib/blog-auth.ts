@@ -1,3 +1,4 @@
+import { timingSafeEqual } from 'node:crypto'
 import { NextRequest } from 'next/server'
 import { createClient, createAdminClient } from '@/lib/supabase/server'
 
@@ -25,7 +26,9 @@ export async function authorizeBlogAdmin(
         error: 'BLOG_API_TOKEN not configured on server',
       }
     }
-    if (token !== expected) {
+    const a = Buffer.from(token)
+    const b = Buffer.from(expected)
+    if (a.length !== b.length || !timingSafeEqual(a, b)) {
       return { ok: false, status: 401, error: 'Invalid bearer token' }
     }
     const supabase = await createAdminClient()

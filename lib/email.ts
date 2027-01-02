@@ -18,6 +18,7 @@ const TEMPLATE_FILES = {
   merchantDay14PowerTips: 'emails/merchant/05-day14-power-tips.md',
   merchantPaymentFailed: 'emails/merchant/06-payment-failed.md',
   merchantCanceled: 'emails/merchant/07-canceled.md',
+  customerConfirmEmail: 'emails/customer/00-confirm-email.md',
   customerWelcome: 'emails/customer/01-welcome.md',
   customerOneAway: 'emails/customer/02-one-away.md',
   customerRewardReady: 'emails/customer/03-reward-ready.md',

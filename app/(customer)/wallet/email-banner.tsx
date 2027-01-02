@@ -5,7 +5,8 @@ import { toast } from 'sonner'
 
 /**
  * Dismissible opt-in shown on the wallet when the user has no email on file.
- * If they add one, we send the branded welcome email via Resend.
+ * If they add one, we email a confirmation link; the address is saved (and the
+ * welcome email sent) once they open it.
  */
 export default function EmailBanner({ hasEmail }: { hasEmail: boolean }) {
   const [dismissed, setDismissed] = useState(false)
@@ -26,7 +27,7 @@ export default function EmailBanner({ hasEmail }: { hasEmail: boolean }) {
     setSaving(false)
     if (res.ok) {
       setSaved(true)
-      toast.success("Got it — check your inbox for a welcome email!")
+      toast.success('Almost there. Tap the link we just emailed you to confirm.')
     } else {
       const data = await res.json().catch(() => ({}))
       toast.error(data.message ?? "That didn't work, try again.")

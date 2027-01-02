@@ -24,12 +24,15 @@ type BusinessRow = {
  * Configure in Vercel Cron with CRON_SECRET header.
  */
 export async function GET(request: NextRequest) {
+  // Fail closed: in production a missing CRON_SECRET refuses every request
+  // instead of letting anyone trigger the drip emails.
   const secret = process.env.CRON_SECRET
-  if (secret) {
-    const auth = request.headers.get('authorization')
-    if (auth !== `Bearer ${secret}`) {
-      return NextResponse.json({ error: 'unauthorized' }, { status: 401 })
+  if (!secret) {
+    if (process.env.NODE_ENV === 'production') {
+      return NextResponse.json({ error: 'CRON_SECRET is not configured' }, { status: 503 })
     }
+  } else if (request.headers.get('authorization') !== `Bearer ${secret}`) {
+    return NextResponse.json({ error: 'unauthorized' }, { status: 401 })
   }
 
   const admin = await createAdminClient()
