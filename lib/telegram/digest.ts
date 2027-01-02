@@ -40,10 +40,14 @@ export function createDailyDigestHandler(
   getMetrics: (range: DigestRange) => Promise<DigestMetrics>
 ) {
   return async function GET(request: NextRequest) {
-    if (
-      process.env.CRON_SECRET &&
-      request.headers.get('authorization') !== `Bearer ${process.env.CRON_SECRET}`
-    ) {
+    // Fail closed: in production a missing CRON_SECRET refuses every request
+    // instead of letting anyone trigger the digest.
+    const cronSecret = process.env.CRON_SECRET
+    if (!cronSecret) {
+      if (process.env.NODE_ENV === 'production') {
+        return NextResponse.json({ error: 'CRON_SECRET is not configured' }, { status: 503 })
+      }
+    } else if (request.headers.get('authorization') !== `Bearer ${cronSecret}`) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 

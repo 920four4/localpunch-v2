@@ -90,6 +90,18 @@ function LoginInner() {
   async function handleSendEmail(e: React.FormEvent) {
     e.preventDefault()
     setLoading(true)
+    // Refuse throwaway or undeliverable addresses before asking for a code.
+    const precheck = await fetch('/api/auth/precheck', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email }),
+    }).catch(() => null)
+    if (precheck && !precheck.ok) {
+      const body = await precheck.json().catch(() => ({}))
+      setLoading(false)
+      toast.error(body.error ?? 'Please try a different email address.')
+      return
+    }
     const { error } = await supabase.auth.signInWithOtp({
       email,
       options: {

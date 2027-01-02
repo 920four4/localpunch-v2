@@ -27,8 +27,13 @@ export async function POST(request: NextRequest) {
   const raw = await request.text()
   const secret = process.env.RESEND_WEBHOOK_SECRET
 
-  // Verify signature when a secret is configured (strongly recommended).
-  if (secret && !verifySvixSignature(raw, getSvixHeaders(request.headers), secret)) {
+  // Fail closed: in production a missing secret refuses every request instead
+  // of accepting unsigned events from anyone.
+  if (!secret) {
+    if (process.env.NODE_ENV === 'production') {
+      return NextResponse.json({ error: 'RESEND_WEBHOOK_SECRET is not configured' }, { status: 503 })
+    }
+  } else if (!verifySvixSignature(raw, getSvixHeaders(request.headers), secret)) {
     return NextResponse.json({ error: 'bad signature' }, { status: 401 })
   }
 
