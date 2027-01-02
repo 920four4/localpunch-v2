@@ -29,6 +29,7 @@ export const GET = createDailyDigestHandler(async ({ start, end, day }) => {
       redemptionsRes,
       activeShopsRes,
       activatedRes,
+      lockedRes,
     ] = await Promise.all([
       // Unique site visitors for the day.
       supabase.from('site_visits').select('*', head).eq('day', day),
@@ -68,6 +69,13 @@ export const GET = createDailyDigestHandler(async ({ start, end, day }) => {
         .select('plan_interval')
         .gte('subscription_activated_at', startIso)
         .lt('subscription_activated_at', endIso),
+      // Sign-ups auto-locked for throwaway / test email domains.
+      supabase
+        .from('security_events')
+        .select('*', head)
+        .eq('kind', 'throwaway_signup_locked')
+        .gte('created_at', startIso)
+        .lt('created_at', endIso),
     ])
 
     const activated = (activatedRes.data ?? []) as { plan_interval: string | null }[]
@@ -87,6 +95,7 @@ export const GET = createDailyDigestHandler(async ({ start, end, day }) => {
       currency: 'USD',
       extra: {
         'New shops': newShopsRes.count ?? 0,
+        'Locked throwaway sign-ups': lockedRes.count ?? 0,
         'Punches recorded': punchesRes.count ?? 0,
         'Rewards redeemed': redemptionsRes.count ?? 0,
         'Active paying shops': activeShopsRes.count ?? 0,
